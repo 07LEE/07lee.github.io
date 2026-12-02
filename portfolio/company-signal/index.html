@@ -22,20 +22,19 @@
 
         <header class="article-head">
             <h1>Company Signal</h1>
-            <p class="lede">국민연금 사업장 자료 11년치로 사업장의 월별 인원, 입사, 퇴사를 보여 주는 데이터 파이프라인</p>
+            <p class="lede">2015년부터 쌓인 국민연금 사업장 자료로 사업장의 월별 인원, 입사, 퇴사를 보여 주는 데이터 파이프라인</p>
             <p class="article-meta">Python, DuckDB, dbt · <a href="https://github.com/07LEE/company-signal">GitHub</a></p>
             <dl class="facts">
                 <div><dt>역할</dt><dd>개인 프로젝트, 수집부터 조회까지 혼자</dd></div>
                 <div><dt>기간</dt><dd>2026.11</dd></div>
-                <div><dt>결과</dt><dd>11년치 레코드 6,780만 건을 사업장 408만 곳의 월 이력으로 정리</dd></div>
+                <div><dt>결과</dt><dd>레코드 6,839만 건을 사업장 412만 곳의 월 이력으로 정리(2026-10 기준월 빌드 기준)</dd></div>
             </dl>
         </header>
 
         <nav class="article-toc" aria-label="목차">
             <a href="#overview">개요</a>
             <a href="#collect">수집과 갱신</a>
-            <a href="#key">사업장 키</a>
-            <a href="#rename">이름 변경 잇기</a>
+            <a href="#model">테이블 설계</a>
             <a href="#checks">새 발행분 검사</a>
             <a href="#storage">원본 저장</a>
             <a href="#slow-build">느려진 빌드</a>
@@ -52,7 +51,7 @@
                 <dt>방향</dt>
                 <dd>사업장을 평가하거나 순위를 매기지 않고, 숫자와 그 숫자의 한계(퇴사 집계 시차, 소득 상한, 소규모 사업장)를 함께 제공</dd>
                 <dt>데이터</dt>
-                <dd>국민연금 가입 사업장 자료 11년치(2015-11 ~ 2026-09), 금융위원회 기업 개황</dd>
+                <dd>국민연금 가입 사업장 자료(2015-11 ~, 매달 추가), 금융위원회 기업 개황</dd>
                 <dt>결과물</dt>
                 <dd>이름으로 사업장을 찾아 월별·연도별 인원, 입사, 퇴사 지표를 보는 명령줄 도구</dd>
             </dl>
@@ -96,19 +95,36 @@
             </dl>
         </section>
 
-        <section id="key">
-            <h2>사업장 키 만들기</h2>
+        <section id="model">
+            <h2>테이블 설계</h2>
+            <p>원본, staging, intermediate, mart 네 계층으로 나누고, 테이블마다 한 행이 무엇인지 먼저 정함</p>
+            <figure class="fig">
+                <svg viewBox="0 0 632 336" role="img" aria-label="원본에서 staging, intermediate, mart로 이어지는 테이블과 각 테이블의 한 행 단위"><defs><marker id="arrow-model" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 z" class="fig-head"/></marker></defs><text class="fig-sub" x="55" y="12" text-anchor="middle">원본</text><text class="fig-sub" x="206" y="12" text-anchor="middle">staging</text><text class="fig-sub" x="378" y="12" text-anchor="middle">intermediate</text><text class="fig-sub" x="551" y="12" text-anchor="middle">mart</text><rect class="fig-box fig-box-dash" x="0" y="24" width="110" height="40" rx="3"/><text class="fig-text" x="55" y="41" text-anchor="middle">수집 기록</text><text class="fig-sub" x="55" y="57" text-anchor="middle">meta 스키마</text><rect class="fig-box" x="0" y="132" width="110" height="40" rx="3"/><text class="fig-text" x="55" y="149" text-anchor="middle">연금 페이지</text><text class="fig-sub" x="55" y="165" text-anchor="middle">gzip 파일</text><rect class="fig-box" x="0" y="294" width="110" height="40" rx="3"/><text class="fig-text" x="55" y="311" text-anchor="middle">공시 응답</text><text class="fig-sub" x="55" y="327" text-anchor="middle">raw 스키마</text><rect class="fig-box" x="140" y="132" width="132" height="40" rx="3"/><text class="fig-text" x="206" y="149" text-anchor="middle">workplace_record</text><text class="fig-sub" x="206" y="165" text-anchor="middle">원천 레코드 · 6,839만</text><rect class="fig-box" x="140" y="294" width="132" height="40" rx="3"/><text class="fig-text" x="206" y="311" text-anchor="middle">corp_outline</text><text class="fig-sub" x="206" y="327" text-anchor="middle">응답 속 법인 · 119만</text><rect class="fig-box" x="300" y="24" width="156" height="40" rx="3"/><text class="fig-text" x="378" y="41" text-anchor="middle">selected_publication</text><text class="fig-sub" x="378" y="57" text-anchor="middle">기준월 · 132</text><rect class="fig-box" x="300" y="132" width="156" height="40" rx="3"/><text class="fig-text" x="378" y="149" text-anchor="middle">workplace_monthly</text><text class="fig-sub" x="378" y="165" text-anchor="middle">사업장 × 월 · 6,838만</text><rect class="fig-box" x="300" y="294" width="156" height="40" rx="3"/><text class="fig-text" x="378" y="311" text-anchor="middle">corporation</text><text class="fig-sub" x="378" y="327" text-anchor="middle">법인 · 42만</text><rect class="fig-box" x="484" y="24" width="134" height="40" rx="3"/><text class="fig-text" x="551" y="41" text-anchor="middle">month_profile</text><text class="fig-sub" x="551" y="57" text-anchor="middle">기준월 합계 · 132</text><rect class="fig-box" x="484" y="78" width="134" height="40" rx="3"/><text class="fig-text" x="551" y="95" text-anchor="middle">workplace</text><text class="fig-sub" x="551" y="111" text-anchor="middle">사업장 · 412만</text><rect class="fig-box" x="484" y="132" width="134" height="40" rx="3"/><text class="fig-text" x="551" y="149" text-anchor="middle">workplace_monthly</text><text class="fig-sub" x="551" y="165" text-anchor="middle">사업장 × 월 · 6,838만</text><rect class="fig-box" x="484" y="186" width="134" height="40" rx="3"/><text class="fig-text" x="551" y="203" text-anchor="middle">workplace_yearly</text><text class="fig-sub" x="551" y="219" text-anchor="middle">사업장 × 연 · 1,011만</text><rect class="fig-box" x="484" y="240" width="134" height="40" rx="3"/><text class="fig-text" x="551" y="257" text-anchor="middle">workplace_overall</text><text class="fig-sub" x="551" y="273" text-anchor="middle">사업장 전체 · 412만</text><rect class="fig-box" x="484" y="294" width="134" height="40" rx="3"/><text class="fig-text" x="551" y="311" text-anchor="middle">workplace_company</text><text class="fig-sub" x="551" y="327" text-anchor="middle">사업장과 법인 · 41만</text><path class="fig-line fig-dashline" marker-end="url(#arrow-model)" d="M110 44 H124 V140 H138"/><path class="fig-line" marker-end="url(#arrow-model)" d="M110 156 H138"/><path class="fig-line" marker-end="url(#arrow-model)" d="M110 314 H138"/><path class="fig-line" marker-end="url(#arrow-model)" d="M272 156 H298"/><path class="fig-line" marker-end="url(#arrow-model)" d="M272 148 H286 V44 H298"/><path class="fig-line" marker-end="url(#arrow-model)" d="M378 64 V130"/><path class="fig-line" marker-end="url(#arrow-model)" d="M272 314 H298"/><path class="fig-line" marker-end="url(#arrow-model)" d="M456 152 H482"/><path class="fig-line" marker-end="url(#arrow-model)" d="M470 152 V44 H482"/><path class="fig-line" marker-end="url(#arrow-model)" d="M470 98 H482"/><path class="fig-line" marker-end="url(#arrow-model)" d="M618 152 H628 V206 H620"/><path class="fig-line" marker-end="url(#arrow-model)" d="M628 206 V260 H620"/><path class="fig-line" marker-end="url(#arrow-model)" d="M456 314 H482"/></svg>
+                <figcaption>칸 안은 테이블 이름(계층 접두어 생략), 한 행의 단위, 행 수(2026-10 기준월 빌드 기준). 사업장 × 월 테이블의 키는 workplace_id와 base_ym이고 중복은 테스트로 막음. 점선은 수집 기록에서 완료된 발행분 목록만 읽는 연결. 사업장과 법인 연결은 사업장 이름으로 찾은 공시 응답 중 사업자번호 앞 6자리가 맞는 법인이 하나일 때만 만듦</figcaption>
+            </figure>
+            <dl class="deflist">
+                <dt>발행분 고르기</dt>
+                <dd>기준월은 발행분 제목이 아니라 레코드에서 읽음. 같은 달이 두 번 발행되면 최신 발행분 하나만 쓰고 나머지는 원본에만 둠</dd>
+                <dt>증분 적재</dt>
+                <dd>staging은 발행분 단위로 지우고 다시 넣음. 새로 완료된 발행분만 읽고, 다시 읽은 발행분은 통째로 교체. 컬럼 대응표나 규칙이 바뀌면 전체를 다시 빌드</dd>
+                <dt>지표 나누기</dt>
+                <dd>월, 연, 전체 기간을 따로 둠. 12개월이 안 되는 해는 늘려 계산하지 않고 표시만 하고, 전체 기간 지표는 전체, 최근 3년, 최근 12개월을 나란히 둠</dd>
+                <dt>상태와 이력</dt>
+                <dd>수집 상태, 페이지 해시, 빌드 이력은 수집 DB에 두고 warehouse에는 두지 않음. warehouse는 지워도 원본 파일에서 다시 빌드</dd>
+            </dl>
+
+            <h3 id="key">사업장 키 만들기</h3>
             <p>원천에 사업장 키가 없어 번호 6자리, 정규화한 이름, 가입일로 키를 만들고 주소는 뺌</p>
             <dl class="deflist">
                 <dt>번호</dt>
                 <dd>사업자번호는 앞 6자리만 공개, 다른 회사끼리도 자주 겹침</dd>
                 <dt>주소를 뺀 이유</dt>
                 <dd>매달 2,400곳 정도가 이사. 주소가 키에 있으면 이사할 때마다 폐업과 신규로 보여 이력이 끊김</dd>
+                <dt>같은 키 행</dt>
+                <dd>같은 달에 키가 겹치는 원천 행은 데이터로 가를 수 없어 합치고, 합친 행 수를 source_row_count에 남김. 사업장×월 행 약 1만 건</dd>
             </dl>
-        </section>
 
-        <section id="rename">
-            <h2>이름을 바꾼 사업장 잇기</h2>
+            <h3 id="rename">이름을 바꾼 사업장 잇기</h3>
             <p>이름 뒤에 영문명을 붙이자 이력이 둘로 나뉨. 그림은 예시 이름</p>
             <figure class="fig">
                 <svg viewBox="0 0 632 100" role="img" aria-label="앞 키가 2024-03에 끝나고 뒤 키가 2024-04에 시작하는 두 이력"><rect class="fig-bar" x="0" y="4" width="359.1" height="28" rx="3"/><text class="fig-text" x="10" y="23">주식회사 한빛</text><rect class="fig-bar" x="361.1" y="40" width="270.9" height="28" rx="3"/><text class="fig-text" x="371.1" y="59">주식회사 한빛 (Hanbit Inc.)</text><line class="fig-dash" x1="361.1" y1="0" x2="361.1" y2="76"/><line class="fig-line" x1="0" y1="78" x2="632" y2="78"/><text class="fig-sub" x="0" y="96">2023-04</text><text class="fig-sub" x="361.1" y="96" text-anchor="middle">2024-04</text><text class="fig-sub" x="632" y="96" text-anchor="end">2024-12</text></svg>
