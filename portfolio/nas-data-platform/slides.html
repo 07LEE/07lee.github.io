@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="NAS Data Platform 발표 슬라이드: 데이터 마이그레이션에서 끊긴 계보를 확인된 것만 복원한 카탈로그와 입고 파이프라인">
+    <title>NAS Data Platform · 슬라이드 | 07lee Portfolio</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="stylesheet" href="../assets/css/case.css">
+    <style>
+        :root {
+            --accent: #6ebe96;
+            --accent-soft: rgba(110, 190, 150, 0.12);
+        }
+    </style>
+    <script src="../assets/js/components.js" defer></script>
+</head>
+
+<body class="view-deck">
+
+    <portfolio-header back-href="../projects.html" title="NAS Data Platform" only-back></portfolio-header>
+
+    <nav class="view-switch" aria-label="보기 전환">
+        <a href="index.html">문서</a>
+        <a href="slides.html" aria-current="page">슬라이드</a>
+    </nav>
+
+    <div class="dashboard-container deck-viewport">
+
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <span class="brand-title">NAS Data Platform</span>
+            </div>
+            <nav class="sidebar-nav">
+                <button class="sidebar-item active"><span class="nav-num">00</span>개요</button>
+                <button class="sidebar-item"><span class="nav-num">01</span>문제</button>
+                <button class="sidebar-item"><span class="nav-num">02</span>계보</button>
+                <button class="sidebar-item"><span class="nav-num">03</span>원천과 색인</button>
+                <button class="sidebar-item"><span class="nav-num">04</span>등록 흐름</button>
+                <button class="sidebar-item"><span class="nav-num">05</span>중단 복구</button>
+                <button class="sidebar-item"><span class="nav-num">06</span>결과</button>
+                <button class="sidebar-item"><span class="nav-num">07</span>정리</button>
+            </nav>
+            <div class="sidebar-footer">
+                <span>Python · FastAPI · SQLite</span>
+            </div>
+        </aside>
+
+        <main class="content-area deck-container">
+
+            <!-- 00 Cover -->
+            <section class="slide active">
+                <div class="cover">
+                    <h1>NAS Data Platform</h1>
+                    <p class="cover-lede">촬영 데이터와 3D 재구성 결과를 새 계층 구조로 옮기면서<br>끊긴 계보는 확인된 것만 복원하고, 새 결과는 사용한 입력을 함께 남기게 만든 카탈로그와 입고 파이프라인</p>
+                    <dl class="stats">
+                        <div><dt>실제 입력을 확인한 재구성 결과</dt><dd>14 / 17</dd></div>
+                        <div><dt>검증 후 등록한 데이터셋</dt><dd>178건</dd></div>
+                        <div><dt>등록 용량</dt><dd>약 1.85TB</dd></div>
+                    </dl>
+                    <p class="cover-meta">회사 프로젝트, 설계부터 운영까지 혼자 · 2026.09 ~ 2026.11</p>
+                </div>
+            </section>
+
+            <!-- 01 Problem -->
+            <section class="slide">
+                <header class="slide-head">
+                    <p class="kicker">01 · 문제</p>
+                    <h2>폴더만으로는 세 가지 질문에 답할 수 없었음</h2>
+                </header>
+                <div class="cols3">
+                    <div><strong>입력 선택</strong><p>원본과 전처리 버전 중 무엇을 써야 하는가</p></div>
+                    <div><strong>출처</strong><p>이 결과는 어떤 입력으로 만들어졌는가</p></div>
+                    <div><strong>상태</strong><p>지금 작업은 어디까지 끝났는가</p></div>
+                </div>
+                <p class="takeaway">목표: 이 질문에 답할 수 있게, 파일과 함께 데이터 사이의 연결(계보)까지 옮기기</p>
+            </section>
+
+            <!-- 02 Lineage -->
+            <section class="slide">
+                <header class="slide-head">
+                    <p class="kicker">02 · 계보</p>
+                    <h2>계보는 확인된 것만 확정하고, 나머지는 후보로 분리</h2>
+                    <p class="stack"><b>기법</b>데이터 계보, 메달리온 계층, 보관 단위 설계</p>
+                </header>
+                <figure class="fig">
+                    <svg viewBox="0 0 632 148" role="img" aria-label="계층별 결과와 입력 연결: 단계를 차례로 거친 경우, 원본을 바로 쓴 경우, 확인되지 않은 후보"><defs><marker id="arrow-lineage" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 z" class="fig-head"/></marker></defs><text class="fig-sub" x="56.0" y="12" text-anchor="middle">Bronze</text><text class="fig-sub" x="186.0" y="12" text-anchor="middle">Silver</text><text class="fig-sub" x="316.0" y="12" text-anchor="middle">Gold</text><text class="fig-sub" x="446.0" y="12" text-anchor="middle">Platinum</text><text class="fig-sub" x="576.0" y="12" text-anchor="middle">Diamond</text><rect class="fig-box" x="0" y="24" width="112" height="30" rx="3"/><text class="fig-text" x="56.0" y="44.0" text-anchor="middle">촬영 A 전처리 v1</text><path class="fig-line" marker-end="url(#arrow-lineage)" d="M112 39 H128"/><rect class="fig-box" x="130" y="24" width="112" height="30" rx="3"/><text class="fig-text" x="186.0" y="44.0" text-anchor="middle">위치 추정 A</text><path class="fig-line" marker-end="url(#arrow-lineage)" d="M242 39 H258"/><rect class="fig-box" x="260" y="24" width="112" height="30" rx="3"/><text class="fig-text" x="316.0" y="44.0" text-anchor="middle">재구성 A</text><path class="fig-line" marker-end="url(#arrow-lineage)" d="M372 39 H388"/><rect class="fig-box" x="390" y="24" width="112" height="30" rx="3"/><text class="fig-text" x="446.0" y="44.0" text-anchor="middle">모델 A</text><path class="fig-line" marker-end="url(#arrow-lineage)" d="M502 39 H518"/><rect class="fig-box" x="520" y="24" width="112" height="30" rx="3"/><text class="fig-text" x="576.0" y="44.0" text-anchor="middle">패키지 A</text><rect class="fig-box" x="0" y="70" width="112" height="30" rx="3"/><text class="fig-text" x="56.0" y="90.0" text-anchor="middle">촬영 B 원본</text><rect class="fig-box" x="260" y="70" width="112" height="30" rx="3"/><text class="fig-text" x="316.0" y="90.0" text-anchor="middle">재구성 B</text><path class="fig-line" marker-end="url(#arrow-lineage)" d="M112 85 H258"/><text class="fig-sub" x="384" y="89">원본을 바로 사용, 거치지 않은 단계는 만들지 않음</text><rect class="fig-box" x="0" y="116" width="112" height="30" rx="3"/><text class="fig-text" x="56.0" y="136.0" text-anchor="middle">촬영 C 원본</text><rect class="fig-box fig-box-dash" x="260" y="116" width="112" height="30" rx="3"/><text class="fig-text" x="316.0" y="136.0" text-anchor="middle">재구성 C</text><path class="fig-line fig-dashline" marker-end="url(#arrow-lineage)" d="M112 131 H258"/><text class="fig-sub" x="384" y="135">확인되지 않은 관계, 후보로만 표시</text></svg>
+                </figure>
+                <div class="cols3">
+                    <div><strong>지어내지 않음</strong><p>원본을 바로 쓴 결과에 중간 단계를 거친 것처럼 계보를 만들지 않음</p></div>
+                    <div><strong>후보</strong><p>확인되지 않은 관계는 후보로만 남겨 확인된 계보와 섞지 않음</p></div>
+                    <div><strong>확정 기준</strong><p>데이터셋은 등록하되, 계보는 실제 데이터를 직접 확인해 입력이 하나일 때만 확정</p></div>
+                </div>
+                <p class="takeaway">카탈로그가 틀린 정보를 보여 주면 폴더보다 못함. 그래서 확인된 사실만 기록</p>
+            </section>
+
+            <!-- 03 Source and index -->
+            <section class="slide">
+                <header class="slide-head">
+                    <p class="kicker">03 · 원천과 색인</p>
+                    <h2>메타데이터의 원천은 데이터 옆 요약 파일, DB는 색인</h2>
+                    <p class="stack"><b>도구</b>SQLite<b>기법</b>단일 원천, 차이 보고, 검토 후 갱신</p>
+                </header>
+                <div class="cols3">
+                    <div><strong>요약 파일</strong><p>이름, 유형, 현장, 파일 수, 용량, 실제로 사용한 입력. 저장소만 봐도 데이터가 무엇인지 알 수 있음</p></div>
+                    <div><strong>검증</strong><p>실제 파일, 요약 파일, DB 기록을 비교해 차이를 보고만 하고 자동으로 고치지 않음</p></div>
+                    <div><strong>검토 후 갱신</strong><p>사람이 확인한 변경만 요약 파일과 DB에 함께 반영하고 이전 값은 보존</p></div>
+                </div>
+                <p class="takeaway">DB를 잃어도 요약 파일로 색인을 다시 만들 수 있고, 어긋남은 덮어쓰기 전에 드러남</p>
+            </section>
+
+            <!-- 04 Registration flow -->
+            <section class="slide">
+                <header class="slide-head">
+                    <p class="kicker">04 · 등록 흐름</p>
+                    <h2>파일 도착과 등록 완료는 별개</h2>
+                    <p class="stack"><b>도구</b>Python, FastAPI, SQLite<b>기법</b>체크섬 검증, 메타데이터와 파일 경로 분리</p>
+                </header>
+                <figure class="fig">
+                    <svg viewBox="0 0 632 148" role="img" aria-label="파일은 업로드에서 완료까지 NAS로 흐르고, 카탈로그는 메타데이터와 상태만 주고받는 구성"><defs><marker id="arrow-flow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 z" class="fig-head"/></marker></defs><rect class="fig-box" x="0" y="0" width="112" height="52" rx="3"/><text class="fig-text" x="56.0" y="23.0" text-anchor="middle">현장 업로드</text><text class="fig-sub" x="56.0" y="40.0" text-anchor="middle">전송 모듈</text><path class="fig-line" marker-end="url(#arrow-flow)" d="M112 26 H128"/><rect class="fig-box" x="130" y="0" width="112" height="52" rx="3"/><text class="fig-text" x="186.0" y="23.0" text-anchor="middle">입고 대기</text><text class="fig-sub" x="186.0" y="40.0" text-anchor="middle">등록 전 자료</text><path class="fig-line" marker-end="url(#arrow-flow)" d="M242 26 H258"/><line class="fig-line fig-dashline" x1="186.0" y1="52" x2="186.0" y2="96"/><rect class="fig-box" x="260" y="0" width="112" height="52" rx="3"/><text class="fig-text" x="316.0" y="23.0" text-anchor="middle">계층에 등록</text><text class="fig-sub" x="316.0" y="40.0" text-anchor="middle">검증 통과분만</text><path class="fig-line" marker-end="url(#arrow-flow)" d="M372 26 H388"/><line class="fig-line fig-dashline" x1="316.0" y1="52" x2="316.0" y2="96"/><rect class="fig-box" x="390" y="0" width="112" height="52" rx="3"/><text class="fig-text" x="446.0" y="23.0" text-anchor="middle">재구성 워커</text><text class="fig-sub" x="446.0" y="40.0" text-anchor="middle">사용한 입력 기록</text><path class="fig-line" marker-end="url(#arrow-flow)" d="M502 26 H518"/><line class="fig-line fig-dashline" x1="446.0" y1="52" x2="446.0" y2="96"/><rect class="fig-box" x="520" y="0" width="112" height="52" rx="3"/><text class="fig-text" x="576.0" y="23.0" text-anchor="middle">완료</text><text class="fig-sub" x="576.0" y="40.0" text-anchor="middle">등록 확인 후</text><line class="fig-line fig-dashline" x1="576.0" y1="52" x2="576.0" y2="96"/><rect class="fig-box" x="0" y="96" width="632" height="52" rx="3"/><text class="fig-text" x="316.0" y="119.0" text-anchor="middle">카탈로그: API · 주기 스캔 워커 · DB · 운영 도구</text><text class="fig-sub" x="316.0" y="136.0" text-anchor="middle">메타데이터와 작업 상태만 관리, 데이터 파일은 거치지 않고 NAS로 직접</text><text class="fig-sub" x="0" y="74">NAS</text></svg>
+                </figure>
+                <div class="cols3">
+                    <div><strong>등록</strong><p>완료 기록, 파일 목록, 체크섬을 검증한 뒤에만 계층에 등록</p></div>
+                    <div><strong>처리</strong><p>재구성 워커가 사용한 입력을 기록해 결과를 다시 올리고, 등록이 확인돼야 완료</p></div>
+                    <div><strong>파일 경로</strong><p>데이터 파일은 API를 거치지 않고 NAS로 직접. API는 메타데이터와 작업 상태만</p></div>
+                </div>
+            </section>
+
+            <!-- 05 Recovery -->
+            <section class="slide">
+                <header class="slide-head">
+                    <p class="kicker">05 · 중단 복구</p>
+                    <h2>옮기다 끊겨도 파일과 기록이 어긋나지 않게 함</h2>
+                    <p class="stack"><b>기법</b>계획 고정, 실행 저널, 재개 가능한 이동</p>
+                </header>
+                <dl class="rows">
+                    <dt>문제</dt><dd>계층 등록은 파일 이동과 DB 기록 두 단계. 한 번에 확정할 트랜잭션이 없어 중간에 끊기면 파일만 옮겨질 수 있음</dd>
+                    <dt>계획 고정</dt><dd>무엇을 어디로 옮길지 내용 해시로 고정하고, 실행 전에 할 일을 저널에 먼저 기록</dd>
+                    <dt>이어서 실행</dt><dd>끝난 단계는 건너뛰고 남은 단계만 실행. 응답이 끊긴 이동은 대상을 다시 검사해 판단</dd>
+                    <dt>재시도</dt><dd>자원 부족은 대기, 일시적인 연결 오류는 횟수를 제한해 재시도</dd>
+                    <dt>멈춤</dt><dd>파일이 바뀌었거나 대상에 이미 자료가 있으면 덮어쓰지 않고 보존한 채 멈춤</dd>
+                </dl>
+            </section>
+
+            <!-- 06 Result -->
+            <section class="slide">
+                <header class="slide-head">
+                    <p class="kicker">06 · 결과</p>
+                    <h2>재구성 결과 17건 중 14건의 실제 입력을 확인</h2>
+                </header>
+                <table class="wide">
+                    <thead><tr><th>구분</th><th>2026년 10월 말 운영 DB 기준</th></tr></thead>
+                    <tbody>
+                        <tr><td>계보</td><td class="hit">재구성 결과 17건 중 14건은 실제 데이터를 직접 확인해 입력 확정, 3건은 후보로 구분</td></tr>
+                        <tr><td>등록</td><td>검증을 거친 데이터셋 178건, 파일 23.7만 개, 약 1.85TB 등록</td></tr>
+                        <tr><td>운영</td><td>운영 상태를 복원한 뒤 작업 재개 확인, 등록 대기와 정리 대기 0건</td></tr>
+                        <tr><td>확장</td><td>새로 들어온 데이터 형식도 검증 후 자동 분류되도록 지원 범위 확장</td></tr>
+                        <tr><td>인계</td><td>상태 확인과 실패 원인 확인 절차, 업로드·운영 문서, 실행 예제</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- 07 Summary -->
+            <section class="slide summary">
+                <header class="slide-head">
+                    <p class="kicker">07 · 정리</p>
+                    <h2>파일만이 아니라 데이터 사이의 연결까지 옮김</h2>
+                </header>
+                <div class="cols3">
+                    <div><strong>계보 복원</strong><p>확인된 것만 확정하고 나머지는 후보로 분리해, 계보를 지어내지 않음</p></div>
+                    <div><strong>단일 원천</strong><p>데이터 옆 요약 파일이 원천. 메타데이터 색인 DB는 요약 파일로 다시 만들 수 있음</p></div>
+                    <div><strong>안전한 등록</strong><p>검증을 통과해야 등록하고, 중단돼도 이어서 처리. 데이터셋 178건, 약 1.85TB 등록</p></div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <div class="deck-nav">
+        <button id="btn-prev" aria-label="이전 장">&larr;</button>
+        <span id="deck-count">1 / 8</span>
+        <button id="btn-next" aria-label="다음 장">&rarr;</button>
+    </div>
+
+    <script src="../assets/js/deck.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const items = document.querySelectorAll('.sidebar-item');
+            const count = document.getElementById('deck-count');
+            items.forEach((item, idx) => {
+                item.addEventListener('click', () => {
+                    document.dispatchEvent(new CustomEvent('changeSlide', { detail: { index: idx } }));
+                });
+            });
+            document.addEventListener('slideChanged', (e) => {
+                items.forEach(item => item.classList.remove('active'));
+                if (items[e.detail.index]) items[e.detail.index].classList.add('active');
+                count.textContent = (e.detail.index + 1) + ' / ' + items.length;
+            });
+        });
+    </script>
+</body>
+
+</html>
