@@ -30,27 +30,40 @@ function externalAttrs(link) {
     return /^https?:\/\//.test(link || '') ? ' target="_blank" rel="noopener noreferrer"' : '';
 }
 
-function buildCard(project) {
-    const card = document.createElement('article');
-    card.className = 'featured-card';
+// One entry of the projects page: title, tags, GitHub and period on the first line, the description below.
+function buildRow(project) {
+    const row = document.createElement('article');
+    row.className = 'project-row';
 
-    const tags = (project.tags || [])
-        .map(t => `<span class="card-tag">${escapeHtml(t)}</span>`)
-        .join('');
+    const tags = (project.tags || []).map(escapeHtml).join(' · ');
     const github = project.github
         ? `<a class="card-github" href="${escapeHtml(project.github)}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>`
         : '';
 
-    card.innerHTML = `
-        <div class="card-category">${escapeHtml(project.category)} · ${escapeHtml(KIND_LABELS[project.kind] || '')}</div>
-        <h3><a class="card-link" href="${escapeHtml(project.link)}"${externalAttrs(project.link)}>${escapeHtml(project.title)}</a></h3>
-        <p>${escapeHtml(project.description)}</p>
-        <div class="card-meta"><span>${escapeHtml(project.period)}</span>${github}</div>
-        <div class="card-footer">
-            <div class="card-tags">${tags}</div>
+    row.innerHTML = `
+        <div class="row-head">
+            <h3><a class="card-link" href="${escapeHtml(project.link)}"${externalAttrs(project.link)}>${escapeHtml(project.title)}</a></h3>
+            <span class="row-tags">${tags}</span>
+            ${github}
+            <span class="row-period">${escapeHtml(project.period)}</span>
         </div>
+        <p>${escapeHtml(project.description)}</p>
     `;
-    return card;
+    return row;
+}
+
+// Company, personal and education projects each under their own heading, newest first.
+function renderGroups(list, projects) {
+    list.innerHTML = '';
+    KIND_ORDER.forEach(kind => {
+        const group = projects.filter(p => p.kind === kind).sort(byRecent);
+        if (!group.length) return;
+        const heading = document.createElement('h2');
+        heading.className = 'project-group';
+        heading.innerHTML = `${escapeHtml(KIND_LABELS[kind])}<span>${group.length}</span>`;
+        list.appendChild(heading);
+        group.forEach(p => list.appendChild(buildRow(p)));
+    });
 }
 
 function buildFeaturedCard(project) {
@@ -80,11 +93,8 @@ function fill(grid, projects, build) {
 // Where the work was done. The category says what kind of work it was.
 const KIND_LABELS = { company: '회사', personal: '개인', education: '교육' };
 
-// projects.html: company work first, then personal, then education; newest first within each.
+// projects.html: company work first, then personal, then education.
 const KIND_ORDER = ['company', 'personal', 'education'];
-function byKindThenRecent(a, b) {
-    return KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) || byRecent(a, b);
-}
 
 // The fields closest to data engineering come first; any other field follows alphabetically.
 const CATEGORY_ORDER = ['Data Pipeline', 'Data Collection', 'Data Processing', 'AI Automation', 'NLP', 'Data Analysis'];
@@ -111,9 +121,7 @@ function setupFilters(container, projects) {
             b.classList.toggle('active', on);
             b.setAttribute('aria-pressed', on);
         });
-        const shown = projects.filter(p => !chosen.size || chosen.has(p.category)).sort(byKindThenRecent);
-        projectGrid.innerHTML = '';
-        shown.forEach(p => projectGrid.appendChild(buildCard(p)));
+        renderGroups(projectGrid, projects.filter(p => !chosen.size || chosen.has(p.category)));
         const query = chosen.size ? `?category=${encodeURIComponent([...chosen].join(','))}` : '';
         history.replaceState(null, '', query || location.pathname);
     };
@@ -139,7 +147,7 @@ fetch('assets/data/projects.json')
     })
     .then(projects => {
         if (projectGrid && projectFilters) setupFilters(projectFilters, projects);
-        else if (projectGrid) fill(projectGrid, projects, buildCard);
+        else if (projectGrid) renderGroups(projectGrid, projects);
         if (featuredGrid) fill(featuredGrid, projects.filter(p => p.featured), buildFeaturedCard);
     })
     .catch(err => {

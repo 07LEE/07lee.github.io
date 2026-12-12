@@ -77,6 +77,10 @@ body {
     color: var(--accent);
 }
 
+.nav-link[aria-current="page"] {
+    color: var(--text-accent);
+}
+
 .header-nav-link {
     display: inline-flex;
     align-items: center;
@@ -242,37 +246,94 @@ main {
     font-weight: 400;
 }
 
-/* Projects page: title, card grid, card details and field buttons */
+/* Projects page title: kept for screen readers, the header menu shows the page */
 .page-title {
-    margin: 0 0 0.5rem;
-    font-size: 2rem;
-    font-weight: 700;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* Projects page: one line per project, grouped by where the work was done. */
+.project-group {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin: 3rem 0 0.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.85rem;
+    font-weight: 600;
     color: var(--text-accent);
 }
 
-.page-subtitle {
-    margin: 0 0 2rem;
-    color: var(--text-sub);
+.project-group:first-child {
+    margin-top: 0;
 }
 
-.project-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 1.25rem;
+.project-group span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--text-muted);
 }
 
-.project-grid .featured-card {
+.project-row {
     position: relative;
-    justify-content: flex-start;
+    padding: 0.875rem 0;
 }
 
-/* The period and the GitHub link share one line, so the tags below always get the full width. */
-.project-grid .featured-card .card-meta {
-    margin-top: auto;
+.row-head {
     display: flex;
-    justify-content: space-between;
     align-items: baseline;
     gap: 0.75rem;
+}
+
+.row-head h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-accent);
+    transition: color 0.2s ease;
+}
+
+.project-row:hover h3 {
+    color: var(--accent);
+}
+
+.row-tags {
+    font: 0.75rem 'JetBrains Mono', monospace;
+    color: var(--text-muted);
+}
+
+.row-period {
+    margin-left: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.project-row p {
+    margin: 0.2rem 0 0;
+    font-size: 0.9rem;
+    color: var(--text-sub);
+    word-break: keep-all;
+}
+
+@media (max-width: 760px) {
+    .row-head {
+        flex-wrap: wrap;
+        row-gap: 0.2rem;
+    }
+
+    .row-period {
+        order: -1;
+        width: 100%;
+        margin-left: 0;
+    }
 }
 
 .card-link {
@@ -284,31 +345,6 @@ main {
     content: '';
     position: absolute;
     inset: 0;
-    border-radius: 8px;
-}
-
-.card-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    margin-top: auto;
-}
-
-.card-tag {
-    font-size: 0.75rem;
-    font-family: 'JetBrains Mono', monospace;
-    padding: 0.1rem 0.5rem;
-    border: 1px solid var(--border-color);
-    border-radius: 4px;
-    color: var(--text-sub);
-}
-
-.card-footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.75rem;
-    margin-top: 1rem;
 }
 
 .card-github {
@@ -324,33 +360,32 @@ main {
     color: var(--accent);
 }
 
-/* Field buttons: same shape as the card tags; the chosen ones filled. */
+/* Field buttons: plain text tabs, so they read as controls and not as the tags in each row. */
 .project-filters {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
-    margin-bottom: 1.5rem;
+    gap: 0.25rem 1.25rem;
+    margin-bottom: 2.5rem;
 }
 
 .project-filters button {
-    padding: 0.25rem 0.7rem;
-    border: 1px solid var(--border-color);
-    border-radius: 4px;
+    padding: 0.25rem 0;
+    border: none;
+    border-bottom: 2px solid transparent;
     background: none;
-    color: var(--text-sub);
-    font: 0.8rem 'Inter', 'Noto Sans KR', sans-serif;
+    color: var(--text-muted);
+    font: 0.85rem 'Inter', 'Noto Sans KR', sans-serif;
     cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
 }
 
 .project-filters button:hover {
-    border-color: var(--text-muted);
-    color: var(--primary-hover);
+    color: var(--text-accent);
 }
 
 .project-filters button.active {
-    border-color: var(--primary-color);
-    background: var(--primary-color);
-    color: var(--bg-color);
+    color: var(--text-accent);
+    border-bottom-color: var(--accent);
 }
 
 /* Notes Section */
