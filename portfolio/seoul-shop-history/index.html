@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Seoul Shop History: 공공 API 원천을 계층별로 적재하고 화면과 LLM에 같은 지표를 제공하는 배치 데이터 파이프라인">
+    <title>Seoul Shop History | 07lee Portfolio</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="stylesheet" href="style.css">
+    <script src="../assets/js/components.js" defer></script>
+</head>
+
+<body class="view-doc">
+
+    <portfolio-header back-href="../projects.html" title="Seoul Shop History" only-back></portfolio-header>
+
+    <nav class="view-switch" aria-label="보기 전환">
+        <a href="index.html" aria-current="page">문서</a>
+        <a href="slides.html">슬라이드</a>
+    </nav>
+
+    <article class="doc">
+
+        <header class="cover">
+            <p class="kicker">Data Engineering Case Study</p>
+            <h1>Seoul Shop History</h1>
+            <p class="cover-lede">공공 API 원천 69만 건을 원본, 정제, 엔티티, 집계 계층으로 적재하고, 지도 화면과 LLM(MCP)에 같은 지표를 제공하는 배치 데이터 파이프라인</p>
+            <dl class="stats">
+                <div><dt>원본에서 제공까지</dt><dd>6계층</dd></div>
+                <div><dt>격자 지표 전체 재집계</dt><dd>약 40초</dd></div>
+                <div><dt>공식 점포 수 대비 오차</dt><dd>3% 이내</dd></div>
+            </dl>
+            <p class="cover-meta">개인 프로젝트 · 2026.12 · Python, PostgreSQL, PostGIS, H3, FastAPI, MCP, Docker Compose · <a href="https://github.com/07LEE/Seoul-Shop-History">GitHub</a></p>
+        </header>
+
+        <section id="arch">
+            <p class="kicker">01 · 아키텍처</p>
+            <h2>계층마다 테이블, 각 계층은 앞 계층만 읽음</h2>
+            <figure class="fig">
+                <svg viewBox="0 0 632 150" role="img" aria-label="원본, 정제, 엔티티, 보강, 집계, 제공 여섯 계층과 기준 데이터"><defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 z" class="fig-head"/></marker></defs><rect class="fig-box" x="0" y="8" width="96" height="72" rx="4"/><text class="fig-text" x="48" y="32" text-anchor="middle">원본</text><text class="fig-code" x="48" y="52" text-anchor="middle">license_raw</text><text class="fig-sub" x="48" y="68" text-anchor="middle">jsonb, upsert</text><rect class="fig-box" x="107.2" y="8" width="96" height="72" rx="4"/><text class="fig-text" x="155.2" y="32" text-anchor="middle">정제</text><text class="fig-code" x="155.2" y="52" text-anchor="middle">shop</text><text class="fig-sub" x="155.2" y="68" text-anchor="middle">바뀐 행만</text><rect class="fig-box" x="214.4" y="8" width="96" height="72" rx="4"/><text class="fig-text" x="262.4" y="32" text-anchor="middle">엔티티</text><text class="fig-code" x="262.4" y="52" text-anchor="middle">business</text><text class="fig-sub" x="262.4" y="68" text-anchor="middle">재귀 SQL</text><rect class="fig-box" x="321.6" y="8" width="96" height="72" rx="4"/><text class="fig-text" x="369.6" y="32" text-anchor="middle">보강</text><text class="fig-code" x="369.6" y="52" text-anchor="middle">business_cell</text><text class="fig-sub" x="369.6" y="68" text-anchor="middle">PostGIS, H3</text><rect class="fig-accent" x="428.8" y="8" width="96" height="72" rx="4"/><text class="fig-text" x="476.8" y="32" text-anchor="middle">집계</text><text class="fig-code" x="476.8" y="52" text-anchor="middle">*_year 외</text><text class="fig-sub" x="476.8" y="68" text-anchor="middle">한 트랜잭션</text><rect class="fig-box" x="536" y="8" width="96" height="72" rx="4"/><text class="fig-text" x="584" y="32" text-anchor="middle">제공</text><text class="fig-code" x="584" y="52" text-anchor="middle">REST · MCP</text><text class="fig-sub" x="584" y="68" text-anchor="middle">버전, ETag</text><path class="fig-line" marker-end="url(#arrow)" d="M96 44 H105.2"/><path class="fig-line" marker-end="url(#arrow)" d="M203.2 44 H212.4"/><path class="fig-line" marker-end="url(#arrow)" d="M310.4 44 H319.6"/><path class="fig-line" marker-end="url(#arrow)" d="M417.6 44 H426.8"/><path class="fig-line" marker-end="url(#arrow)" d="M524.8 44 H534"/><rect class="fig-box fig-box-dash" x="321.6" y="108" width="203.2" height="36" rx="4"/><text class="fig-sub" x="423.2" y="130" text-anchor="middle">기준 데이터 · 경계(SHP, GeoJSON), 분류 규칙(CSV)</text><path class="fig-line fig-dashline" marker-end="url(#arrow)" d="M369.6 108 V82"/><path class="fig-line fig-dashline" marker-end="url(#arrow)" d="M476.8 108 V82"/></svg>
+                <figcaption>칸 안은 계층, 대표 테이블, 갱신 방식</figcaption>
+            </figure>
+            <table>
+                <thead><tr><th>계층</th><th>테이블</th><th>한 행</th><th>갱신</th></tr></thead>
+                <tbody>
+                    <tr><td>원본</td><td><code>license_raw</code></td><td>원천 레코드 (JSON 그대로)</td><td>자연키 upsert</td></tr>
+                    <tr><td>정제</td><td><code>shop</code></td><td>인허가 1건 (타입·좌표 정리)</td><td>값이 바뀐 행만 UPDATE</td></tr>
+                    <tr><td>엔티티</td><td><code>business</code></td><td>실제 영업 1개</td><td>재생성</td></tr>
+                    <tr><td>보강</td><td><code>business_cell</code>, <code>business_group</code></td><td>영업 × 해상도, 영업</td><td>재생성 (<code>business_cell</code>은 COPY)</td></tr>
+                    <tr><td>집계</td><td><code>district_year</code>, <code>cell_year</code> 외 6개</td><td>단위 × 업종 × 기간</td><td>한 트랜잭션에서 재생성</td></tr>
+                </tbody>
+            </table>
+            <dl class="rows">
+                <dt>처리 위치</dt><dd>변환은 전부 SQL로 DB 안에서 실행. Python은 API 호출, H3 계산, 실행 순서만 담당</dd>
+                <dt>재생성</dt><dd>원본만 있으면 정제부터 집계까지 다시 만들 수 있음. 규칙이 바뀌면 재수집 없이 원본에서 재생성</dd>
+                <dt>읽기 경계</dt><dd>REST와 MCP는 서비스 계층으로만 조회. 지표는 집계 테이블, 가게 상세는 정제·엔티티 테이블에서 읽음</dd>
+            </dl>
+        </section>
+
+        <section id="ingest">
+            <p class="kicker">02 · 적재</p>
+            <h2>다시 돌려도 결과가 같은 적재</h2>
+            <p class="stack"><b>도구</b>Python, PostgreSQL jsonb<b>기법</b>멱등 적재, 원본 보존, 재처리</p>
+            <dl class="rows">
+                <dt>멱등</dt><dd>서비스 코드와 관리번호(자연키)로 upsert. 같은 페이지를 몇 번 받아도 행이 늘지 않음</dd>
+                <dt>부분 실패</dt><dd>1,000건 페이지마다 커밋. 실패하면 원천의 오류 코드를 남기고 멈추며, 받은 페이지는 그대로 남음</dd>
+                <dt>원본 보존</dt><dd>응답을 jsonb로 가공 없이 저장. 규칙이 바뀌면 69만 건을 다시 받지 않고 원본에서 재정제(<code>--refresh-only</code>)</dd>
+                <dt>기준 데이터</dt><dd>상권 경계(SHP), 행정동 경계(GeoJSON)는 별도 명령으로 적재. 분류 규칙 CSV는 집계 때마다 테이블로 다시 읽음</dd>
+                <dt>전체 수집</dt><dd>원천이 69만 건이라 회차마다 전체를 받고 upsert로 맞춤. 변경분 추적 없이도 수정된 레코드가 모두 반영됨. 원천에서 삭제된 레코드는 남고, 이번 회차에 받지 못한 행은 <code>fetched_at</code>으로 구분 가능</dd>
+            </dl>
+        </section>
+
+        <section id="model">
+            <p class="kicker">03 · 모델링</p>
+            <h2>키와 한 행의 단위를 먼저 정함</h2>
+            <p class="stack"><b>도구</b>PostgreSQL, H3<b>기법</b>엔티티 해석, 그레인 설계, 공간 키 사전 부여</p>
+
+            <h3>엔티티 키: 인허가가 아니라 영업</h3>
+            <p class="lead">주인이 바뀌면 같은 가게가 새 인허가로 다시 기록돼 개폐업이 두 번 잡힘. 인허가를 영업 단위로 묶는 엔티티 계층을 둠</p>
+            <div class="delta">
+                <div><span class="k">원천 레코드</span><span class="v">689,279</span></div>
+                <span class="arrow" aria-hidden="true">→</span>
+                <div><span class="k">영업 엔티티</span><span class="v now">667,883</span></div>
+            </div>
+            <dl class="rows">
+                <dt>연결 규칙</dt><dd>같은 번지·업태, 폐업 후 30일 안 재인허가, 면적이나 상호 일치. 면적 0, "." 같은 값은 근거에서 제외</dd>
+                <dt>구현</dt><dd>앞뒤 한 곳씩만 잇는 간선 테이블을 만들고 재귀 쿼리로 사슬 구성</dd>
+                <dt>키</dt><dd>사슬의 첫 기록 키를 영업 ID로 사용. 시퀀스 번호가 아니라 다시 만들어도 같은 사슬은 같은 ID</dd>
+                <dt>알려진 오병합</dt><dd>백화점 매대처럼 짧게 바뀌는 자리는 최대 13건이 한 영업으로 이어짐(해당 업태는 집계에서 제외 여부 결정). 상호만 바뀐 경우 실제 새 가게도 일부 포함</dd>
+            </dl>
+            <figure class="fig">
+                <svg viewBox="0 0 632 152" role="img" aria-label="같은 자리의 가게 A 폐업과 30일 안의 가게 B 인허가가 영업 하나로 묶이는 예시"><rect class="fig-bar" x="0" y="4" width="300" height="28" rx="4"/><text class="fig-text" x="10" y="23">인허가 A · 레코드 1</text><rect class="fig-bar" x="306" y="40" width="326" height="28" rx="4"/><text class="fig-text" x="316" y="59">인허가 B · 레코드 2</text><line class="fig-dash-accent" x1="303" y1="0" x2="303" y2="76"/><text class="fig-label-accent" x="311" y="88">폐업 후 30일 안 재인허가</text><rect class="fig-accent" x="0" y="98" width="632" height="28" rx="4"/><text class="fig-text" x="10" y="117">영업 엔티티 1개 · ID = 레코드 1의 키</text><line class="fig-line" x1="0" y1="132" x2="632" y2="132"/><text class="fig-sub" x="0" y="148">2015</text><text class="fig-sub" x="303" y="148" text-anchor="middle">2019</text><text class="fig-sub" x="632" y="148" text-anchor="end">2024</text></svg>
+                <figcaption>연도는 예시</figcaption>
+            </figure>
+
+            <h3>공간 키: 집계 전에 미리 붙임</h3>
+            <dl class="rows">
+                <dt>방식</dt><dd>영업마다 상권 코드와 H3 칸 번호를 보강 계층에 저장. 집계는 공간 연산 없이 키로만 그룹화</dd>
+                <dt>격자</dt><dd>가장 촘촘한 칸을 한 번 계산하고 큰 칸은 부모 칸으로 구함. 해상도 간 포함 관계가 항상 맞음</dd>
+                <dt>두 단위</dt><dd>상권 폴리곤은 영업의 80.9%만 덮어, 경계가 바뀌지 않는 H3 격자를 함께 둠(100%)</dd>
+                <dt>좌표계</dt><dd>문서에 없는 원천 좌표계를 주소와 대조해 확정. 상권 안 영업의 97.1%가 주소의 구와 일치</dd>
+            </dl>
+
+            <h3>집계 테이블: 묻는 단위가 곧 그레인</h3>
+            <table>
+                <thead><tr><th>테이블</th><th>한 행의 단위</th><th>답하는 질문</th></tr></thead>
+                <tbody>
+                    <tr><td><code>district_year</code></td><td>상권 × 업종 × 연</td><td>이 상권은 언제 늘고 줄었나</td></tr>
+                    <tr><td><code>cell_year</code></td><td>해상도 × 칸 × 업종 × 연</td><td>상권 밖 동네는 어땠나</td></tr>
+                    <tr><td><code>seoul_month</code></td><td>업종 × 월</td><td>서울 전체는 언제 꺾였나</td></tr>
+                    <tr><td><code>cell_survival</code></td><td>칸 × 업종 × 개업 연도</td><td>여기서 열면 3년 버티나</td></tr>
+                </tbody>
+            </table>
+            <dl class="rows">
+                <dt>월 단위</dt><dd>200m 칸의 월 개업 중앙값이 1곳이라 칸 단위 월 테이블은 만들지 않음</dd>
+            </dl>
+        </section>
+
+        <section id="transform">
+            <p class="kicker">04 · 변환과 재처리</p>
+            <h2>바뀐 것만 쓰고, 집계는 통째로 다시 만듦</h2>
+            <p class="stack"><b>도구</b>SQL, PostGIS, COPY<b>기법</b>변경분 갱신, 전체 재생성, 규칙의 설정화</p>
+            <dl class="rows">
+                <dt>변경분만</dt><dd>정제 upsert에 "값이 다를 때만" 조건. PostgreSQL은 UPDATE마다 새 행 버전을 만들어, 69만 행을 매번 쓰면 테이블과 인덱스가 불어남</dd>
+                <dt>전체 재생성</dt><dd>집계는 증분 대신 통째로 재생성. 규칙이나 기준값을 바꾸면 과거 연도까지 모두 바뀌어, 격자 지표 전체 약 40초로 단순한 쪽을 선택</dd>
+                <dt>대량 적재</dt><dd>격자 보강은 행 단위 INSERT 대신 COPY로 적재</dd>
+                <dt>공간 조인</dt><dd>GiST 인덱스로 점이 속한 상권 판정, 겹친 상권은 더 작은 쪽에 배정</dd>
+                <dt>규칙 분리</dt><dd>업종 매핑·상호 규칙은 CSV, 임계값·기간·해상도 약 40개는 환경 변수. 코드 수정 없이 기준 변경</dd>
+            </dl>
+            <h3>규칙의 기준도 데이터로 정함</h3>
+            <p class="lead">구청이 신고 없이 닫은 가게를 한 날에 몰아 정리해, 그날이 폐업일로 남음. 구·일별 분포를 보고 하루 50건 이상을 일괄 정리로 분리(폐업 502,820건 중 36,684건)</p>
+            <figure class="fig">
+                <svg viewBox="0 0 632 112" role="img" aria-label="구·일별 폐업 수 중앙값 2건, 상위 1% 14건, 상위 0.1% 61건과 기준선 50건"><text class="fig-label-accent" x="520" y="12" text-anchor="middle">기준 50건</text><text class="fig-text" x="0" y="39">중앙값</text><rect class="fig-bar" x="120" y="24" width="16" height="20" rx="2"/><text class="fig-sub" x="142" y="39">2</text><text class="fig-text" x="0" y="69">상위 1%</text><rect class="fig-bar" x="120" y="54" width="112" height="20" rx="2"/><text class="fig-sub" x="238" y="69">14</text><text class="fig-text" x="0" y="99">상위 0.1%</text><rect class="fig-bar-accent" x="120" y="84" width="488" height="20" rx="2"/><text class="fig-sub" x="614" y="99">61</text><line class="fig-dash-accent" x1="520" y1="18" x2="520" y2="108"/></svg>
+                <figcaption>한 구, 하루의 폐업 건수 분포. 같은 방식으로 임시 영업(31일 안 폐업), 표본이 적은 칸의 흔들림도 규칙화</figcaption>
+            </figure>
+        </section>
+
+        <section id="quality">
+            <p class="kicker">05 · 품질</p>
+            <h2>불변식은 테스트로, 정답은 외부 통계로</h2>
+            <p class="stack"><b>도구</b>pytest<b>기법</b>데이터 불변식 테스트, 외부 통계 대조, 새 값 감지</p>
+            <table>
+                <thead><tr><th>검사</th><th>기준</th><th>결과</th></tr></thead>
+                <tbody>
+                    <tr><td>행 단위 수지</td><td>기초 + 개업 − 폐업 = 기말</td><td>모든 행 일치</td></tr>
+                    <tr><td>계층 간 합계</td><td>업종 합 = 전체, 월 합 = 연</td><td>일치</td></tr>
+                    <tr><td>공간 누락</td><td>칸 합 = 서울 − 좌표 없는 영업</td><td>145,380곳 일치</td></tr>
+                    <tr><td>격자 포함 관계</td><td>작은 칸이 큰 칸 안에 들어감</td><td>일치</td></tr>
+                    <tr><td>서빙 일치</td><td>지도, 순위, MCP 답이 같은 값</td><td>일치</td></tr>
+                    <tr><td>외부 대조</td><td>서울시 공식 점포 수 2021~2026, 수동 비교</td><td>3% 이내</td></tr>
+                </tbody>
+            </table>
+            <dl class="rows">
+                <dt>새 값 감지</dt><dd>매핑에 없는 업태가 들어오면 집계에서 빼고 경고 로그</dd>
+                <dt>실행 시점</dt><dd>테스트는 적재 뒤 별도 실행. 통과를 버전 갱신 조건으로 묶는 것이 다음 단계</dd>
+            </dl>
+        </section>
+
+        <section id="source">
+            <p class="kicker">06 · 원천 해석과 지표 정의</p>
+            <h2>이 데이터로 답할 수 있는 범위를 먼저 확인</h2>
+            <p class="stack"><b>도구</b>SQL<b>기법</b>원천 의미 확인, 편향 측정, 지표 정의, 소표본 보정</p>
+            <table>
+                <thead><tr><th>원천의 특징</th><th>영향</th><th>처리</th></tr></thead>
+                <tbody>
+                    <tr><td>2017년부터 폐업일 = 최종수정일. 신고 없는 폐업은 개업 5~9년 뒤 구청 일괄 정리</td><td>최근 개업 연도 생존율이 약 2~3%p 높게 나옴</td><td>편향 크기 측정, 하락 추세가 실제보다 작게 보인다고 명시</td></tr>
+                    <tr><td>최근 가게일수록 업태를 기타로 신고 (2025년 2.2만 곳)</td><td>업종별 최근 흐름이 실제보다 낮게 나옴</td><td>상호 키워드로 재분류, 업종별 흐름은 방향만 사용</td></tr>
+                    <tr><td>1990년대 초 생존율이 비현실적으로 높음 (1990년 87%)</td><td>초기 연도 신뢰 낮음</td><td>화면은 1995년부터</td></tr>
+                    <tr><td>분기 개폐업 수는 공식이 20~40% 많고 분기 증감 상관 0.4~0.5</td><td>재인허가 묶기(연 개업 3~9% 감소)로는 일부만 설명</td><td>분기 값은 비교에 쓰지 않고 연 단위 흐름만 사용</td></tr>
+                </tbody>
+            </table>
+            <dl class="rows">
+                <dt>생존율 정의</dt><dd>그해 개업 중 3년 뒤에도 영업 중인 비율. 3년을 다 지켜본 개업 연도만 집계</dd>
+                <dt>분모 제외</dt><dd>행사 부스 같은 단기 임시 인허가와 일괄 폐업. 일괄 폐업 제외로 바뀌는 폭은 해마다 1%p 안쪽</dd>
+                <dt>소표본 보정</dt><dd>영업이 적은 칸은 서울 평균 쪽으로 당김. 당기는 세기는 칸 간 실제 흩어짐에서 추정(카페 약 80), 개업 10곳 미만 칸은 비표시</dd>
+            </dl>
+        </section>
+
+        <section id="serve">
+            <p class="kicker">07 · 서빙</p>
+            <h2>계산은 한 곳, 캐시는 데이터 버전을 따라감</h2>
+            <p class="stack"><b>도구</b>FastAPI, MCP<b>기법</b>단일 지표 계층, 데이터 버전 기반 캐시 무효화</p>
+            <figure class="fig">
+                <svg viewBox="0 0 632 136" role="img" aria-label="화면은 REST API로, LLM은 MCP로 들어와 같은 서비스 함수와 집계 테이블을 읽는 구조"><defs><marker id="arrow-serve" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 z" class="fig-head"/></marker></defs><rect class="fig-box" x="0" y="8" width="140" height="48" rx="4"/><text class="fig-text" x="70" y="37" text-anchor="middle">지도 화면</text><rect class="fig-box" x="0" y="80" width="140" height="48" rx="4"/><text class="fig-text" x="70" y="109" text-anchor="middle">LLM</text><rect class="fig-box" x="164" y="8" width="140" height="48" rx="4"/><text class="fig-text" x="234" y="28" text-anchor="middle">REST API</text><text class="fig-sub" x="234" y="46" text-anchor="middle">ETag, 304</text><rect class="fig-box" x="164" y="80" width="140" height="48" rx="4"/><text class="fig-text" x="234" y="100" text-anchor="middle">MCP</text><text class="fig-sub" x="234" y="118" text-anchor="middle">도구 17개</text><rect class="fig-accent" x="328" y="44" width="140" height="48" rx="4"/><text class="fig-text" x="398" y="64" text-anchor="middle">서비스 함수</text><text class="fig-sub" x="398" y="82" text-anchor="middle">지표 계산은 한 곳</text><rect class="fig-box" x="492" y="44" width="140" height="48" rx="4"/><text class="fig-text" x="562" y="64" text-anchor="middle">집계 테이블</text><text class="fig-sub" x="562" y="82" text-anchor="middle">읽기만</text><path class="fig-line" marker-end="url(#arrow-serve)" d="M140 32 H162"/><path class="fig-line" marker-end="url(#arrow-serve)" d="M140 104 H162"/><path class="fig-line" marker-end="url(#arrow-serve)" d="M304 32 H316 V60 H326"/><path class="fig-line" marker-end="url(#arrow-serve)" d="M304 104 H316 V76 H326"/><path class="fig-line" marker-end="url(#arrow-serve)" d="M468 68 H490"/></svg>
+            </figure>
+            <dl class="rows">
+                <dt>단일 계층</dt><dd>REST와 MCP가 같은 서비스 함수를 호출. 화면과 MCP 도구가 같은 함수의 값을 받음</dd>
+                <dt>데이터 버전</dt><dd>격자·집계 재생성과 같은 트랜잭션에서 버전 갱신. 데이터와 캐시 버전이 어긋나지 않음</dd>
+                <dt>캐시</dt><dd>모든 API 응답에 ETag를 붙여 버전이 같으면 304. 무거운 조회는 같은 버전 동안 메모리 캐시에서 응답</dd>
+            </dl>
+        </section>
+
+        <section id="ops">
+            <p class="kicker">08 · 운영</p>
+            <h2>컨테이너 네 개, 상태는 DB에만</h2>
+            <p class="stack"><b>도구</b>Docker Compose, nginx<b>기법</b>무상태 API, DB 기반 스케줄</p>
+            <dl class="rows">
+                <dt>구성</dt><dd>DB, API, 수집기, 화면을 각각 컨테이너로 (API와 수집기는 같은 이미지). DB 헬스체크가 통과해야 API와 수집기가 시작</dd>
+                <dt>스케줄</dt><dd>수집기가 DB에 남은 마지막 수집 시각으로 다음 실행을 계산. 재시작해도 주기 유지, 실패는 로그를 남기고 다음 회차에 재시도</dd>
+                <dt>원자성</dt><dd>집계는 비우기부터 버전 갱신까지 한 트랜잭션. 실패하면 롤백돼 반쯤 만든 집계가 남지 않음. 재생성 중에는 조회가 잠금으로 대기해 새벽에 실행</dd>
+            </dl>
+        </section>
+
+        <section id="next">
+            <p class="kicker">09 · 확장 방향</p>
+            <h2>규모가 커지면 바꿀 것</h2>
+            <table>
+                <thead><tr><th>지금 (69만 건 규모)</th><th>규모가 커지면</th></tr></thead>
+                <tbody>
+                    <tr><td>집계를 한 트랜잭션에서 통째 재생성</td><td>새 테이블에 만들고 이름 교체, 바뀐 연도만 재집계</td></tr>
+                                        <tr><td>회차마다 전체 수집, 주기 실행</td><td>이어 받기와 변경분 수집, 오케스트레이터로 단계별 재시도와 알림</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+    </article>
+
+</body>
+
+</html>

@@ -1,0 +1,759 @@
+/* Seoul Shop History deck: dark, one accent, hairlines instead of boxes.
+   Same deck contract as the other slide pages (deck.js: .slide, .deck-container, .dashboard-container). */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;700&display=swap');
+
+:root {
+    --bg: #111113;
+    --side: #0c0c0e;
+    --strong: #fafafa;
+    --text: #d4d4d8;
+    --muted: #8b8b93;
+    --hair: #26262b;
+    --accent: #f0a04b;
+    --accent-soft: rgba(240, 160, 75, 0.12);
+    --mono: 'JetBrains Mono', monospace;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', 'Noto Sans KR', -apple-system, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    word-break: keep-all;
+    color-scheme: dark;
+}
+
+.back-link {
+    position: fixed;
+    top: 20px;
+    right: 24px;
+    z-index: 1000;
+    padding: 6px 14px;
+    border: 1px solid var(--hair);
+    border-radius: 999px;
+    background: rgba(17, 17, 19, 0.9);
+    color: var(--text);
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    color: var(--strong);
+    border-color: #3f3f46;
+}
+
+/* ---------- View switch: document and slides ---------- */
+.view-switch {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    z-index: 1000;
+    display: flex;
+    padding: 3px;
+    border: 1px solid var(--hair);
+    border-radius: 999px;
+    background: rgba(17, 17, 19, 0.9);
+    transform: translateX(-50%);
+}
+
+.view-switch a {
+    padding: 4px 14px;
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.view-switch a:hover {
+    color: var(--strong);
+}
+
+.view-switch a[aria-current="page"] {
+    background: #26262b;
+    color: var(--strong);
+}
+
+/* ---------- Document view ---------- */
+.doc {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 112px 24px 120px;
+}
+
+.doc section {
+    padding-top: 96px;
+    scroll-margin-top: 64px;
+}
+
+.doc h2 {
+    margin-bottom: 20px;
+    color: var(--strong);
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+}
+
+.doc h3 {
+    margin-top: 40px;
+}
+
+.doc .stack {
+    margin: -8px 0 28px;
+}
+
+.doc .lead {
+    margin-bottom: 28px;
+    color: var(--text);
+    font-size: 17px;
+}
+
+.doc .delta,
+.doc .rows,
+.doc table,
+.doc .fig {
+    margin-bottom: 32px;
+}
+
+.doc .fig {
+    margin-top: 32px;
+}
+
+.doc .cover h1 {
+    font-size: 52px;
+}
+
+.doc .cover-meta a {
+    color: inherit;
+}
+
+/* ---------- Deck layout ---------- */
+body.view-deck {
+    overflow: hidden;
+    height: 100vh;
+}
+.dashboard-container {
+    display: flex;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex-shrink: 0;
+    width: 248px;
+    padding: 40px 24px;
+    border-right: 1px solid var(--hair);
+    background: var(--side);
+}
+
+.brand-title {
+    display: block;
+    color: var(--strong);
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.brand-sub {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 32px 0;
+}
+
+.sidebar-item {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 7px 10px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.sidebar-item:hover {
+    color: var(--strong);
+}
+
+.sidebar-item.active {
+    background: #1a1a1e;
+    color: var(--strong);
+}
+
+.nav-num {
+    font-family: var(--mono);
+    font-size: 12px;
+}
+
+.sidebar-item.active .nav-num {
+    color: var(--accent);
+}
+
+.sidebar-footer {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.sidebar-footer a {
+    display: block;
+    color: var(--text);
+}
+
+.content-area {
+    position: relative;
+    flex: 1;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 32px;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 64px 72px 88px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(16px);
+    transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s;
+}
+
+.slide.active {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+
+/* ---------- Slide head ---------- */
+.kicker {
+    margin-bottom: 10px;
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.04em;
+}
+
+.slide-head h2 {
+    color: var(--strong);
+    font-size: 32px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+}
+
+.stack {
+    margin-top: 12px;
+    color: var(--text);
+    font-size: 13px;
+}
+
+.stack b {
+    margin-right: 8px;
+    color: var(--muted);
+    font-weight: 400;
+}
+
+.stack b:not(:first-child) {
+    margin-left: 20px;
+}
+
+h3 {
+    margin-bottom: 14px;
+    color: var(--strong);
+    font-size: 18px;
+    font-weight: 600;
+}
+
+/* ---------- Cover ---------- */
+.cover h1 {
+    color: var(--strong);
+    font-size: 64px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+}
+
+.cover-lede {
+    margin-top: 20px;
+    color: var(--text);
+    font-size: 20px;
+    line-height: 1.6;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: start;
+    gap: 56px;
+    margin-top: 56px;
+    padding-top: 24px;
+    border-top: 1px solid var(--hair);
+}
+
+.stats div {
+    display: flex;
+    flex-direction: column-reverse;
+}
+
+.stats dd {
+    color: var(--strong);
+    font-family: var(--mono);
+    font-size: 30px;
+    line-height: 1.2;
+}
+
+.stats div:first-child dd {
+    color: var(--accent);
+}
+
+.stats dt {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.cover-meta {
+    margin-top: 40px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* ---------- Content blocks ---------- */
+.split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+    align-items: start;
+}
+
+.cols3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    padding-top: 20px;
+    border-top: 1px solid var(--hair);
+}
+
+.cols3 strong {
+    color: var(--strong);
+    font-size: 15px;
+}
+
+.cols3 p {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* Before → after numbers of a challenge. */
+.delta {
+    display: flex;
+    align-items: flex-end;
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+.delta div {
+    display: flex;
+    flex-direction: column;
+}
+
+.delta .k {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.delta .v {
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 32px;
+    line-height: 1.3;
+}
+
+.delta .v.now {
+    color: var(--accent);
+}
+
+.delta .arrow {
+    padding-bottom: 6px;
+    color: var(--muted);
+    font-size: 22px;
+}
+
+.rows {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    border-top: 1px solid var(--hair);
+}
+
+.rows dt,
+.rows dd {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--hair);
+    font-size: 15px;
+}
+
+.rows dt {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+/* ---------- Tables ---------- */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+th,
+td {
+    padding: 10px 14px 10px 0;
+    border-bottom: 1px solid var(--hair);
+    text-align: left;
+    vertical-align: top;
+}
+
+th {
+    border-bottom-color: #3a3a42;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 400;
+}
+
+td {
+    color: var(--text);
+}
+
+td:first-child {
+    color: var(--strong);
+}
+
+.num {
+    padding-right: 0;
+    padding-left: 12px;
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+table.wide {
+    font-size: 15px;
+}
+
+table.wide td,
+table.wide th {
+    padding: 16px 20px 16px 0;
+}
+
+code {
+    font-family: var(--mono);
+    font-size: 13px;
+}
+
+.list {
+    padding-left: 18px;
+    color: var(--text);
+    font-size: 15px;
+}
+
+.split.compact {
+    gap: 40px;
+    padding-top: 8px;
+}
+
+.list li {
+    margin-bottom: 10px;
+}
+
+/* ---------- Figures ---------- */
+.fig svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: 'Inter', 'Noto Sans KR', sans-serif;
+}
+
+.fig figcaption {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.fig-box {
+    fill: #17171a;
+    stroke: #3a3a42;
+}
+
+.fig-text {
+    fill: var(--strong);
+    font-size: 13px;
+}
+
+.fig-sub {
+    fill: var(--muted);
+    font-size: 11px;
+}
+
+.fig-code {
+    fill: var(--text);
+    font-family: var(--mono);
+    font-size: 10px;
+}
+
+.fig-line {
+    fill: none;
+    stroke: #6b6b73;
+}
+
+.fig-head {
+    fill: #6b6b73;
+}
+
+.fig-bar {
+    fill: #2f2f36;
+}
+
+.fig-box-dash,
+.fig-dashline {
+    stroke-dasharray: 4 3;
+}
+
+.fig-accent {
+    fill: var(--accent-soft);
+    stroke: var(--accent);
+}
+
+.fig-bar-accent {
+    fill: var(--accent);
+}
+
+.fig-dash-accent {
+    stroke: var(--accent);
+    stroke-dasharray: 4 3;
+}
+
+.fig-label-accent {
+    fill: var(--accent);
+    font-size: 12px;
+}
+
+.fig-tick {
+    stroke: var(--accent);
+    stroke-dasharray: 2 2;
+}
+
+.fig-badge {
+    fill: var(--bg);
+    stroke: var(--accent);
+}
+
+.fig-badge-text {
+    fill: var(--accent);
+    font-family: var(--mono);
+    font-size: 10px;
+}
+
+/* ---------- Deck controls ---------- */
+.deck-nav {
+    position: fixed;
+    right: 32px;
+    bottom: 24px;
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 12px;
+}
+
+.deck-nav button {
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--hair);
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+}
+
+.deck-nav button:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.deck-nav button:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+/* ---------- Short screens: tighten so a slide still fits ---------- */
+@media (max-height: 760px) and (min-width: 901px) {
+    .slide {
+        gap: 24px;
+        padding: 48px 56px 72px;
+    }
+
+    .slide-head h2 {
+        font-size: 26px;
+    }
+
+    .delta .v {
+        font-size: 26px;
+    }
+
+    .rows dt,
+    .rows dd {
+        padding: 7px 0;
+        font-size: 14px;
+    }
+
+    th,
+    td {
+        padding-top: 7px;
+        padding-bottom: 7px;
+    }
+}
+
+/* ---------- Narrow screens: every slide in one scrolling page (deck.js checks position: static) ---------- */
+@media (max-width: 900px) {
+    body.view-deck {
+        overflow: auto;
+        height: auto;
+    }
+
+    .view-switch {
+        left: 16px;
+        transform: none;
+    }
+
+    .doc {
+        padding-top: 88px;
+    }
+
+    .doc section {
+        padding-top: 72px;
+    }
+
+    .doc .cover h1 {
+        font-size: 40px;
+    }
+
+    .doc h2 {
+        font-size: 24px;
+    }
+
+    .dashboard-container {
+        flex-direction: column;
+        height: auto;
+        overflow: visible;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 24px 20px 16px;
+        border-right: 0;
+        border-bottom: 1px solid var(--hair);
+    }
+
+    .sidebar-nav,
+    .sidebar-footer,
+    .deck-nav {
+        display: none;
+    }
+
+    .content-area {
+        height: auto;
+        overflow: visible;
+    }
+
+    .slide {
+        position: static;
+        padding: 48px 20px;
+        border-bottom: 1px solid var(--hair);
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+    }
+
+    .cover h1 {
+        font-size: 40px;
+    }
+
+    .stats,
+    .split,
+    .cols3 {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+
+    .slide-head h2 {
+        font-size: 24px;
+    }
+
+    .delta .v {
+        font-size: 24px;
+    }
+
+    table {
+        display: block;
+        overflow-x: auto;
+    }
+}
+
+/* ---------- Deck-only adjustments ---------- */
+body.view-deck .slide .fig svg {
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+body.view-deck .takeaway {
+    margin: 0;
+    padding-top: 20px;
+    border-top: 1px solid var(--hair);
+    color: var(--strong);
+    font-size: 17px;
+}
+
+body.view-deck td.hit {
+    color: var(--accent);
+    font-weight: 700;
+}
+
+body.view-deck .summary .cols3 strong {
+    font-size: 20px;
+}
+
+body.view-deck .summary .cols3 p {
+    color: var(--text);
+    font-size: 16px;
+}
